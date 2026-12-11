@@ -1,0 +1,13 @@
+# Big game data - mounted as volume, not baked into image
+Medal of Honor.zip
+main/
+mainta/
+maintt/
+
+# Runtime/local
+home/
+bin/
+.git/
+__pycache__/
+*.pyc
+*.log

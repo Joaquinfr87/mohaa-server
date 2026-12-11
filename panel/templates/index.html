@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpenMoHAA - Panel</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>OpenMoHAA · Panel del servidor</h1>
+        <p class="muted">Configura el servidor y reinícialo para aplicar cambios. Archivo: <code>{{ cfg_path }}</code></p>
+      </div>
+      <div class="status {{ 'on' if status == 'corriendo' else 'off' }}">
+        Estado: <strong>{{ status }}</strong>
+      </div>
+    </header>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="flash">
+          {% for m in messages %}<div class="flash-item">{{ m }}</div>{% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="card actions">
+      <form method="post" action="/action/start"><button class="btn green" type="submit">Iniciar</button></form>
+      <form method="post" action="/action/stop"><button class="btn red" type="submit">Detener</button></form>
+      <form method="post" action="/action/restart"><button class="btn" type="submit">Reiniciar</button></form>
+      <div class="muted small">El reinicio carga el <code>server_opm.cfg</code> actual.</div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Configuración rápida</h2>
+        <form method="post" action="/save" class="form">
+          {% for key, label, kind, default, help in settings %}
+            <div class="field">
+              <label for="{{ key }}">{{ label }}</label>
+              {% if kind == 'bool' %}
+                <div class="row">
+                  <input type="hidden" name="{{ key }}" value="0" />
+                  <label class="switch">
+                    <input id="{{ key }}" type="checkbox" name="{{ key }}" value="1" {% if values.get(key,'0') in ['1','true','True','yes'] %}checked{% endif %} />
+                    <span>Activado</span>
+                  </label>
+                </div>
+              {% elif kind == 'select' and key == 'g_gametype' %}
+                <select id="{{ key }}" name="{{ key }}">
+                  {% for val, text in gametypes %}
+                    <option value="{{ val }}" {% if values.get(key) == val %}selected{% endif %}>{{ text }}</option>
+                  {% endfor %}
+                </select>
+              {% elif kind == 'int' %}
+                <input id="{{ key }}" type="number" name="{{ key }}" value="{{ values.get(key, default) }}" />
+              {% else %}
+                <input id="{{ key }}" type="text" name="{{ key }}" value="{{ values.get(key, default) }}" />
+              {% endif %}
+              <div class="help">{{ help }}</div>
+            </div>
+          {% endfor %}
+
+          <div class="form-actions">
+            <button class="btn" name="action" value="save" type="submit">Guardar</button>
+            <button class="btn primary" name="action" value="save_restart" type="submit">Guardar y reiniciar</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Cambiar mapa rápido</h2>
+        <p class="muted small">Guarda el mapa en la config y reinicia el servidor.</p>
+        <form method="post" action="/rcon" class="form">
+          <div class="field">
+            <label for="map_quick">Mapa</label>
+            <input list="maplist" id="map_quick" name="map" placeholder="ej: obj/obj_team2 o dm/mohdm1" />
+            <datalist id="maplist">
+              {% for m in maps %}
+                <option value="{{ m }}"></option>
+              {% endfor %}
+            </datalist>
+            <div class="help">Puedes escribir cualquier mapa instalado (ej: <code>dm/mohdm1</code>, <code>obj/obj_team2</code>).</div>
+          </div>
+          <div class="form-actions">
+            <button class="btn primary" type="submit">Cambiar mapa (reinicia)</button>
+          </div>
+        </form>
+
+        <h3>Mapas comunes</h3>
+        <div class="mapchips">
+          {% for m in maps %}
+            <form method="post" action="/rcon">
+              <input type="hidden" name="map" value="{{ m }}" />
+              <button class="chip" type="submit" title="Cargar {{ m }}">{{ m }}</button>
+            </form>
+          {% endfor %}
+        </div>
+
+        <h3>Log del servidor (últimas líneas)</h3>
+        <pre class="log">{{ log_tail if log_tail else '(sin log aún)' }}</pre>
+      </section>
+    </div>
+
+    <footer class="muted small">
+      Nota: los cambios de cvars se aplican de forma segura reiniciando el servidor (el panel edita <code>{{ cfg_path }}</code>).
+      Para administración en vivo avanzada puedes usar RCON desde un cliente.
+    </footer>
+  </div>
+</body>
+</html>

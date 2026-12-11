@@ -1,0 +1,22 @@
+services:
+  mohaa:
+    build:
+      context: .
+      args:
+        # Pin a version (e.g. v0.82.1) or use "latest"
+        OPENMOHAA_VERSION: latest
+    container_name: openmohaa-server
+    restart: unless-stopped
+    ports:
+      - "8080:8080/tcp"      # Web panel
+      - "12203:12203/udp"    # Game server
+      - "12300:12300/udp"    # GameSpy (opcional, para listado)
+    environment:
+      - COM_TARGET_GAME=0    # 0=AA, 1=Spearhead, 2=Breakthrough
+      - SERVER_CFG=server_opm.cfg
+      - PANEL_SECRET=change-me
+    volumes:
+      # Datos del juego (monta la carpeta que contiene main/ mainta/ maintt/)
+      - ./:/data:ro
+      # Config/logs persistentes (server_opm.cfg vive en /config/main/)
+      - ./home:/config

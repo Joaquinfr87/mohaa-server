@@ -1,0 +1,14 @@
+# Binarios descargados
+/bin/
+
+# Datos/config local del servidor (logs, configs en uso, mods locales)
+/home/
+
+# Datos del juego (no se deben commitear)
+main/
+mainta/
+maintt/
+
+# Archivos temporales
+*.log
+*.tmp
